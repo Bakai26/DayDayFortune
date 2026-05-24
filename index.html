@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日日財運">
+<meta name="theme-color" content="#0f0520">
+<title>日日財運 · DayDay Fortune</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&family=Noto+Sans+TC:wght@300;400;500&family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#0f0520;--bg2:#1a0a2e;--bg3:#231040;
+  --gold:#d4a843;--gold2:#f0c96e;--purple:#7c3aed;--purple2:#a78bfa;
+  --card:#1e0d35;--card2:#2a1548;
+  --text:#f5f0ff;--text2:#b8a8d4;--text3:#7a6a9a;
+  --red:#dc4f4f;--green:#2d9e6b;--teal:#0ea5a0;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+  --font-serif:'Noto Serif TC','Playfair Display',serif;
+  --font-sans:'Noto Sans TC','Inter',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:var(--font-sans);}
+#app{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden;}
+
+/* STATUS BAR */
+.status{height:calc(44px + var(--safe-top));background:var(--bg);display:flex;align-items:flex-end;padding:0 20px 8px;justify-content:space-between;}
+.status-t{font-size:12px;font-weight:500;color:var(--text);letter-spacing:.5px;}
+.status-r{display:flex;gap:5px;align-items:center;}
+.status-r i{font-size:13px;color:var(--text);}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{display:none;}
+
+/* BOTTOM NAV */
+.bnav{display:flex;background:var(--bg2);border-top:1px solid rgba(255,255,255,0.06);padding:10px 0 calc(10px + var(--safe-bot));flex-shrink:0;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;padding:4px 0;}
+.ni i{font-size:22px;color:var(--text3);}
+.ni span{font-size:10px;color:var(--text3);font-weight:400;}
+.ni.on i{color:var(--gold);}
+.ni.on span{color:var(--gold);font-weight:500;}
+
+/* HEADERS */
+.page-hdr{background:var(--bg2);padding:16px 20px 18px;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.page-hdr h2{font-family:var(--font-serif);color:var(--text);font-size:20px;font-weight:500;letter-spacing:.3px;}
+.page-hdr .sub{color:var(--text3);font-size:12px;margin-top:3px;}
+.back-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.back-btn{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:13px;background:none;border:none;cursor:pointer;padding:0;}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.3);font-size:11px;color:var(--gold);font-weight:500;}
+
+/* BUTTONS */
+.btn-gold{width:100%;padding:15px;background:var(--gold);color:#0f0520;border-radius:16px;border:none;font-size:15px;font-weight:500;cursor:pointer;font-family:var(--font-serif);letter-spacing:.3px;}
+.btn-outline{width:100%;padding:14px;background:transparent;color:var(--gold);border-radius:16px;border:2px solid var(--gold);font-size:14px;font-weight:500;cursor:pointer;margin-top:10px;}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:#25d366;color:#fff;border-radius:16px;border:none;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;font-family:var(--font-sans);}
+.btn-wa i{font-size:20px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:18px;overflow:hidden;}
+.card-hdr{padding:14px 16px 0;display:flex;justify-content:space-between;align-items:flex-start;}
+.card-title{font-size:14px;font-weight:500;color:var(--text);font-family:var(--font-serif);}
+.stars{color:var(--gold);font-size:13px;letter-spacing:1px;}
+.card-body{padding:10px 16px 14px;font-size:13px;color:var(--text2);line-height:1.75;}
+.card-detail{margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;border-left:2px solid var(--gold);}
+.card-detail .cd-t{font-size:11px;font-weight:500;color:var(--gold);margin-bottom:4px;letter-spacing:.3px;}
+.card-detail .cd-b{font-size:12px;color:var(--text2);line-height:1.65;}
+
+/* FORM */
+.fg{margin-bottom:16px;}
+.fg label{font-size:13px;color:var(--text2);margin-bottom:6px;display:block;}
+.fg input,.fg select{width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:var(--card);color:var(--text);font-size:14px;font-family:var(--font-sans);appearance:none;-webkit-appearance:none;}
+.fg input::placeholder{color:var(--text3);}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--gold);}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6a9a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+
+/* SECTION LABELS */
+.sec-lbl{padding:16px 20px 8px;font-size:11px;font-weight:500;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* PILLARS */
+.pil-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 14px;}
+.pil{border-radius:14px;padding:12px 6px;text-align:center;border:1px solid rgba(255,255,255,0.07);background:var(--card);}
+.pil.day{border:2px solid var(--gold);background:rgba(212,168,67,0.08);}
+.pil .plbl{font-size:10px;color:var(--text3);margin-bottom:6px;}
+.pil .hs{font-size:24px;font-weight:500;font-family:var(--font-serif);line-height:1;}
+.pil .hsen{font-size:9px;margin-top:2px;}
+.pil .eb{font-size:24px;font-weight:500;font-family:var(--font-serif);margin-top:5px;line-height:1;}
+.pil .eben{font-size:9px;margin-top:2px;}
+
+/* ELEM BARS */
+.ebar-wrap{padding:0 16px 14px;}
+.ebar{margin-bottom:10px;}
+.ebar-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+.ebar-lbl{font-weight:500;}
+.ebar-pct{color:var(--text3);}
+.ebar-bg{height:6px;border-radius:3px;background:rgba(255,255,255,0.08);}
+.ebar-fill{height:6px;border-radius:3px;}
+
+/* ANALYSIS BLOCKS */
+.ablock{margin:0 16px 12px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid rgba(255,255,255,0.07);}
+.ablock-t{font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:7px;font-family:var(--font-serif);}
+.ablock-t i{font-size:16px;color:var(--gold);}
+.ablock-b{font-size:13px;color:var(--text2);line-height:1.75;}
+
+/* DAYUN / LIUNIAN */
+.dy-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 14px;}
+.dyc{border-radius:14px;padding:12px;border:1px solid rgba(255,255,255,0.07);background:var(--card);}
+.dyc.cur{border:1px solid var(--gold);background:rgba(212,168,67,0.07);}
+.dyc .dy-a{font-size:10px;color:var(--text3);margin-bottom:5px;}
+.dyc .dy-h{font-size:17px;font-weight:500;font-family:var(--font-serif);}
+.dyc .dy-e{font-size:17px;font-weight:500;font-family:var(--font-serif);margin-top:2px;}
+.dyc .dy-y{font-size:10px;color:var(--text3);margin-top:6px;}
+.dyc .dy-badge{font-size:9px;color:var(--gold);background:rgba(212,168,67,.15);padding:2px 7px;border-radius:10px;margin-top:5px;display:inline-block;}
+
+.ln-row{display:flex;gap:7px;padding:0 16px 14px;overflow-x:auto;}
+.ln-row::-webkit-scrollbar{display:none;}
+.lyc{min-width:52px;border-radius:12px;padding:10px 6px;text-align:center;border:1px solid rgba(255,255,255,0.07);background:var(--card);}
+.lyc.cur{border:1px solid var(--gold);background:rgba(212,168,67,.07);}
+.lyc .ly-yr{font-size:10px;color:var(--text3);}
+.lyc .ly-h{font-size:16px;font-weight:500;font-family:var(--font-serif);}
+.lyc .ly-e{font-size:16px;font-weight:500;font-family:var(--font-serif);}
+
+/* TIPS */
+.tip-item{padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.tip-top{display:flex;gap:13px;align-items:flex-start;}
+.tip-ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tip-ic i{font-size:22px;}
+.tip-main .tt{font-size:14px;font-weight:500;color:var(--text);line-height:1.4;font-family:var(--font-serif);}
+.tip-main .tcat{font-size:11px;color:var(--gold);margin-top:3px;font-weight:500;}
+.tip-toggle{margin-top:10px;font-size:12px;color:var(--gold);font-weight:500;cursor:pointer;border:none;background:none;padding:0;display:flex;align-items:center;gap:4px;}
+.tip-toggle i{font-size:14px;transition:transform .2s;}
+.tip-expand{margin-top:12px;padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;display:none;}
+.tip-expand.open{display:block;}
+.tip-expand-body{font-size:13px;color:var(--text2);line-height:1.75;}
+.tip-steps{margin-top:10px;padding:10px 12px;background:rgba(212,168,67,.07);border-radius:10px;border-left:2px solid var(--gold);}
+.tip-steps-t{font-size:11px;font-weight:500;color:var(--gold);margin-bottom:5px;letter-spacing:.3px;}
+.tip-steps-b{font-size:12px;color:var(--text2);line-height:1.75;}
+
+/* CAT PILLS */
+.cat-row{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;}
+.cat-row::-webkit-scrollbar{display:none;}
+.cpill{white-space:nowrap;padding:7px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);font-size:13px;color:var(--text3);cursor:pointer;background:transparent;}
+.cpill.on{background:rgba(212,168,67,.15);border-color:rgba(212,168,67,.4);color:var(--gold);}
+
+/* DATE STRIP */
+.date-row{display:flex;gap:7px;padding:10px 16px;overflow-x:auto;}
+.date-row::-webkit-scrollbar{display:none;}
+.dcell{min-width:46px;text-align:center;padding:9px 4px;border-radius:13px;border:1px solid rgba(255,255,255,0.07);cursor:pointer;background:var(--card);}
+.dcell .dd{font-size:10px;color:var(--text3);}
+.dcell .dn{font-size:16px;font-weight:500;color:var(--text);margin-top:2px;font-family:var(--font-serif);}
+.dcell.on{background:rgba(212,168,67,.15);border-color:rgba(212,168,67,.4);}
+.dcell.on .dd,.dcell.on .dn{color:var(--gold);}
+
+/* LUCKY */
+.sw-row{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap;}
+.sw{padding:9px 16px;border-radius:12px;font-size:13px;font-weight:500;letter-spacing:.2px;}
+.nb-row{display:flex;gap:10px;padding:0 16px 14px;}
+.nb{width:44px;height:44px;border-radius:50%;background:rgba(212,168,67,.1);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;color:var(--gold);border:2px solid rgba(212,168,67,.4);font-family:var(--font-serif);}
+.compass-wrap{display:flex;flex-direction:column;align-items:center;padding:0 16px 16px;}
+.compass{width:120px;height:120px;position:relative;}
+.cr{width:120px;height:120px;border-radius:50%;border:2px solid rgba(212,168,67,.4);background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;}
+.cneedle{width:4px;height:36px;background:var(--gold);border-radius:2px 2px 0 0;}
+.cdir{position:absolute;font-size:12px;font-weight:500;}
+.cdir.n{top:6px;left:50%;transform:translateX(-50%);color:var(--gold);}
+.cdir.s{bottom:6px;left:50%;transform:translateX(-50%);color:var(--text3);}
+.cdir.e{right:8px;top:50%;transform:translateY(-50%);color:var(--text3);}
+.cdir.w{left:8px;top:50%;transform:translateY(-50%);color:var(--text3);}
+.compass-lbl{font-size:13px;color:var(--text2);margin-top:8px;}
+
+/* WELCOME */
+.welcome-hero{background:var(--bg2);padding:60px 24px 40px;text-align:center;position:relative;}
+.hero-logo{width:90px;height:90px;border-radius:28px;background:rgba(212,168,67,.1);border:2px solid rgba(212,168,67,.3);margin:0 auto 22px;display:flex;align-items:center;justify-content:center;}
+.hero-logo i{font-size:46px;color:var(--gold);}
+.welcome-hero h1{font-family:var(--font-serif);color:var(--text);font-size:32px;font-weight:700;letter-spacing:2px;}
+.welcome-hero .hero-sub{color:var(--gold);font-size:15px;margin-top:6px;font-weight:300;letter-spacing:1px;}
+.welcome-hero .hero-desc{color:var(--text3);font-size:13px;margin-top:14px;line-height:1.75;}
+.feat-row{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.feat-card{display:flex;gap:14px;align-items:center;padding:14px;background:var(--card);border-radius:14px;border:1px solid rgba(255,255,255,0.07);}
+.feat-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.feat-ic i{font-size:20px;}
+.feat-t{font-size:14px;font-weight:500;color:var(--text);}
+.feat-s{font-size:12px;color:var(--text3);margin-top:2px;}
+
+/* HOME */
+.home-hero{background:var(--bg2);padding:20px 20px 30px;flex-shrink:0;}
+.home-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.app-logo{font-family:var(--font-serif);color:var(--gold);font-size:20px;font-weight:700;letter-spacing:2px;}
+.lang-sw{display:flex;gap:4px;}
+.lt{padding:5px 11px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,0.1);color:var(--text3);background:transparent;}
+.lt.on{background:rgba(212,168,67,.15);border-color:rgba(212,168,67,.4);color:var(--gold);}
+.home-fortune{background:var(--card);border-radius:18px;border:1px solid rgba(255,255,255,0.08);padding:16px;margin-top:0;}
+.hf-date{font-size:12px;color:var(--text3);margin-bottom:7px;}
+.hf-txt{font-size:14px;color:var(--text);line-height:1.65;font-family:var(--font-serif);}
+.lp-row{display:flex;gap:8px;margin-top:12px;}
+.lp{flex:1;text-align:center;padding:9px 4px;border-radius:12px;}
+.lp-lbl{font-size:10px;font-weight:500;}
+.lp-val{font-size:12px;margin-top:3px;}
+.lp-w{background:rgba(212,168,67,.1);}.lp-w .lp-lbl,.lp-w .lp-val{color:var(--gold);}
+.lp-c{background:rgba(45,158,107,.1);}.lp-c .lp-lbl,.lp-c .lp-val{color:#2d9e6b;}
+.lp-l{background:rgba(220,79,79,.1);}.lp-l .lp-lbl,.lp-l .lp-val{color:#dc4f4f;}
+.nudge{margin:12px 16px 0;padding:12px 14px;background:rgba(212,168,67,.07);border-radius:14px;border:1px solid rgba(212,168,67,.2);display:flex;gap:10px;align-items:center;}
+.nudge i{font-size:20px;color:var(--gold);flex-shrink:0;}
+.nudge-txt .nt{font-size:13px;font-weight:500;color:var(--gold);}
+.nudge-txt .ns{font-size:12px;color:var(--text3);margin-top:2px;}
+.nudge-wa{flex-shrink:0;background:#25d366;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 6px;}
+.mc{background:var(--card);border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:16px;cursor:pointer;}
+.mc-ic{width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;margin-bottom:11px;}
+.mc-ic i{font-size:20px;}
+.mc-t{font-size:14px;font-weight:500;color:var(--text);font-family:var(--font-serif);}
+.mc-s{font-size:11px;color:var(--text3);margin-top:3px;}
+.mc-book{background:rgba(212,168,67,.07);border:1px solid rgba(212,168,67,.25);}
+.mc-book .mc-t{color:var(--gold);}
+.mc-book .mc-s{color:rgba(212,168,67,.6);}
+
+/* AI LOADING */
+.ai-loading{text-align:center;padding:40px 24px;}
+.ai-loading i{font-size:40px;color:var(--gold);animation:spin 2s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-loading .al-t{font-size:16px;font-weight:500;color:var(--text);margin-top:14px;font-family:var(--font-serif);}
+.ai-loading .al-s{font-size:13px;color:var(--text3);margin-top:6px;line-height:1.6;}
+.ai-dots span{display:inline-block;animation:dot 1.4s infinite;margin:0 2px;}
+.ai-dots span:nth-child(2){animation-delay:.2s;}
+.ai-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dot{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+
+/* VERIFY BOX */
+.verify-box{margin:0 16px 16px;padding:18px;border-radius:18px;background:rgba(212,168,67,.05);border:1px solid rgba(212,168,67,.25);}
+.vb-t{font-size:15px;font-weight:500;color:var(--gold);margin-bottom:7px;font-family:var(--font-serif);}
+.vb-b{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:14px;}
+
+/* BOOK */
+.master-card{display:flex;gap:14px;align-items:center;padding:14px;background:var(--card);border-radius:16px;margin:0 16px 16px;border:1px solid rgba(255,255,255,0.07);}
+.master-av{width:60px;height:60px;border-radius:50%;background:rgba(212,168,67,.1);border:2px solid rgba(212,168,67,.3);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;color:var(--gold);flex-shrink:0;font-family:var(--font-serif);}
+.master-t{font-size:15px;font-weight:500;color:var(--text);font-family:var(--font-serif);}
+.master-s{font-size:12px;color:var(--text3);margin-top:3px;}
+.book-card{margin:0 16px 12px;border-radius:18px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;}
+.bc-hdr{padding:16px;background:var(--card2);}
+.bc-hdr h3{font-family:var(--font-serif);color:var(--text);font-size:15px;font-weight:500;}
+.bc-hdr .bc-p{color:var(--gold);font-size:12px;margin-top:3px;}
+.bc-body{padding:16px;background:var(--card);}
+.bc-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.bc-row i{font-size:17px;color:var(--gold);flex-shrink:0;margin-top:1px;}
+.bc-row .br-t{font-size:13px;font-weight:500;color:var(--text);}
+.bc-row .br-s{font-size:12px;color:var(--text3);margin-top:1px;}
+
+/* INFOBOX */
+.infobox{margin:0 16px 12px;padding:14px 16px;background:rgba(212,168,67,.06);border-radius:16px;border:1px solid rgba(212,168,67,.2);}
+.ib-t{font-size:13px;font-weight:500;color:var(--gold);margin-bottom:5px;font-family:var(--font-serif);}
+.ib-b{font-size:13px;color:var(--text2);line-height:1.75;}
+
+/* ANIMATIONS */
+.fade-in{animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="status">
+  <span class="status-t">9:41</span>
+  <div class="status-r">
+    <i class="ti ti-wifi" aria-hidden="true"></i>
+    <i class="ti ti-battery-2" aria-hidden="true"></i>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div class="screen active" id="s-welcome">
+<div class="scroll">
+<div class="welcome-hero">
+  <div class="hero-logo"><i class="ti ti-yin-yang" aria-hidden="true"></i></div>
+  <h1 id="wl-h1">日日財運</h1>
+  <p class="hero-sub" id="wl-sub">DayDay Fortune</p>
+  <p class="hero-desc" id="wl-desc">由楊師傅主理<br>AI深度命理分析系統</p>
+</div>
+<div style="padding:24px 20px 32px;">
+  <div class="feat-row" id="wl-feats">
+    <div class="feat-card">
+      <div class="feat-ic" style="background:rgba(124,58,237,.15);"><i class="ti ti-brain" style="color:#a78bfa;" aria-hidden="true"></i></div>
+      <div><p class="feat-t" id="f1t">AI深度八字分析</p><p class="feat-s" id="f1s">真實四柱・大運・流年推算</p></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-ic" style="background:rgba(212,168,67,.12);"><i class="ti ti-sun" style="color:var(--gold);" aria-hidden="true"></i></div>
+      <div><p class="feat-t" id="f2t">每日個人化運程</p><p class="feat-s" id="f2s">根據你的八字每天更新</p></div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-ic" style="background:rgba(45,158,107,.12);"><i class="ti ti-shield-check" style="color:#2d9e6b;" aria-hidden="true"></i></div>
+      <div><p class="feat-t" id="f3t">風水貼士・幸運元素</p><p class="feat-s" id="f3s">具體行動步驟指引</p></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:20px;">
+    <button class="lt on" onclick="setLang('tc')" id="lb-tc">繁體中文</button>
+    <button class="lt" onclick="setLang('en')" id="lb-en">English</button>
+  </div>
+  <button class="btn-gold" id="wl-cta" onclick="go('s-dob')">揭開我的命運</button>
+</div>
+</div>
+</div>
+
+<!-- DOB -->
+<div class="screen" id="s-dob">
+<div class="page-hdr">
+  <div class="back-row"><button class="back-btn" onclick="go('s-welcome')"><i class="ti ti-arrow-left" style="font-size:16px;" aria-hidden="true"></i><span id="back-wl">返回</span></button></div>
+  <h2 id="dob-h2">輸入出生資料</h2>
+  <p class="sub" id="dob-sub">命盤根基 — 所有推算由此而來</p>
+</div>
+<div class="scroll" style="padding:20px 16px;">
+  <div class="fg"><label id="lbl-name">姓名</label><input type="text" id="inp-name" placeholder="例：陳大文"></div>
+  <div class="fg"><label id="lbl-dob">出生日期</label><input type="date" id="inp-dob" value="1990-05-15"></div>
+  <div class="fg">
+    <label id="lbl-time">出生時間 <span style="color:var(--gold);font-size:10px;" id="lbl-time-n">★ 影響八字準確性</span></label>
+    <input type="time" id="inp-time" value="08:30">
+  </div>
+  <div class="fg"><label id="lbl-gender">性別</label>
+    <select id="inp-gender">
+      <option value="M" id="opt-m">男</option>
+      <option value="F" id="opt-f">女</option>
+    </select>
+  </div>
+  <div style="background:rgba(212,168,67,.05);border-radius:12px;padding:12px 14px;margin-bottom:22px;border:1px solid rgba(212,168,67,.15);">
+    <p style="font-size:12px;color:var(--text3);line-height:1.7;" id="dob-note">不確定出生時間？可先用估計，之後可安排面見核實更正。</p>
+  </div>
+  <button class="btn-gold" id="dob-cta" onclick="startBaziCalc()">立即計算我的八字</button>
+</div>
+</div>
+
+<!-- BAZI LOADING -->
+<div class="screen" id="s-loading">
+<div class="scroll" style="display:flex;flex-direction:column;justify-content:center;min-height:100%;">
+<div class="ai-loading">
+  <i class="ti ti-yin-yang" aria-hidden="true"></i>
+  <p class="al-t" id="load-t">正在深度分析命盤</p>
+  <p class="al-s" id="load-s">排列四柱・計算大運・分析流年<br><span class="ai-dots"><span>●</span><span>●</span><span>●</span></span></p>
+</div>
+</div>
+</div>
+
+<!-- BAZI RESULT -->
+<div class="screen" id="s-bazi">
+<div class="page-hdr">
+  <h2 id="bazi-h2">命盤分析</h2>
+  <p class="sub" id="bazi-sub">四柱 · 大運 · 流年 · AI深度推算</p>
+</div>
+<div class="scroll">
+  <div class="sec-lbl" id="lbl-4p">四柱命盤</div>
+  <div class="pil-row" id="four-pillars"></div>
+  <div class="sec-lbl" id="lbl-5e">五行分析</div>
+  <div class="ebar-wrap" id="elem-bars"></div>
+  <div class="sec-lbl" id="lbl-dm">日主分析</div>
+  <div class="infobox" id="dm-block"></div>
+  <div class="sec-lbl" id="lbl-dy">大運</div>
+  <div class="dy-grid" id="dayun-grid"></div>
+  <div class="sec-lbl" id="lbl-ln">流年</div>
+  <div class="ln-row" id="liunian-row"></div>
+  <div class="sec-lbl" id="lbl-ya">今年運勢 2025</div>
+  <div class="ablock" id="year-analysis"></div>
+  <div class="sec-lbl" id="lbl-wa">財運分析</div>
+  <div class="ablock" id="wealth-analysis"></div>
+  <div class="sec-lbl" id="lbl-ca">事業分析</div>
+  <div class="ablock" id="career-analysis"></div>
+
+  <div class="verify-box">
+    <p class="vb-t" id="vb-t">核實你的八字</p>
+    <p class="vb-b" id="vb-b">出生時間有誤差會改變整個命盤。安排面見諮詢，確保終身準確。</p>
+    <a class="btn-wa" href="https://wa.me/85259048581?text=你好，我想預約八字核實諮詢。" target="_blank">
+      <i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span id="wa-v">WhatsApp 預約核實</span>
+    </a>
+    <button class="btn-outline" id="skip-btn" onclick="enterApp()">繼續使用免費版本</button>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+</div>
+
+<!-- HOME -->
+<div class="screen" id="s-home">
+<div class="home-hero">
+  <div class="home-top">
+    <span class="app-logo" id="home-logo">日日財運</span>
+    <div class="lang-sw">
+      <button class="lt on" onclick="setLang('tc')" id="hlt-tc">繁</button>
+      <button class="lt" onclick="setLang('en')" id="hlt-en">EN</button>
+    </div>
+  </div>
+  <div class="home-fortune">
+    <p class="hf-date" id="hf-date">今日</p>
+    <p class="hf-txt" id="hf-txt">財氣強勁，把握今日機遇。</p>
+    <div class="lp-row">
+      <div class="lp lp-w"><p class="lp-lbl" id="lp1l">財運</p><p class="lp-val">★★★★★</p></div>
+      <div class="lp lp-c"><p class="lp-lbl" id="lp2l">事業</p><p class="lp-val">★★★★☆</p></div>
+      <div class="lp lp-l"><p class="lp-lbl" id="lp3l">感情</p><p class="lp-val">★★★☆☆</p></div>
+    </div>
+  </div>
+</div>
+<div class="nudge">
+  <i class="ti ti-shield-check" aria-hidden="true"></i>
+  <div class="nudge-txt">
+    <p class="nt" id="nudge-t">提升準確度</p>
+    <p class="ns" id="nudge-s">安排面見核實你的八字</p>
+  </div>
+  <a class="nudge-wa" href="https://wa.me/85259048581" target="_blank" id="nudge-wa">WhatsApp</a>
+</div>
+<div class="scroll">
+<div class="menu-grid">
+  <div class="mc" onclick="go('s-fortune')">
+    <div class="mc-ic" style="background:rgba(212,168,67,.1);"><i class="ti ti-sun" style="color:var(--gold);" aria-hidden="true"></i></div>
+    <p class="mc-t" id="mn1">每日運程</p>
+    <p class="mc-s" id="mn1s">個人化預測</p>
+  </div>
+  <div class="mc" onclick="go('s-tips')">
+    <div class="mc-ic" style="background:rgba(14,165,160,.1);"><i class="ti ti-plant-2" style="color:var(--teal);" aria-hidden="true"></i></div>
+    <p class="mc-t" id="mn2">風水貼士</p>
+    <p class="mc-s" id="mn2s">具體行動指引</p>
+  </div>
+  <div class="mc" onclick="go('s-lucky')">
+    <div class="mc-ic" style="background:rgba(124,58,237,.12);"><i class="ti ti-sparkles" style="color:var(--purple2);" aria-hidden="true"></i></div>
+    <p class="mc-t" id="mn3">幸運元素</p>
+    <p class="mc-s" id="mn3s">顏色・數字・方位</p>
+  </div>
+  <div class="mc mc-book" onclick="go('s-book')">
+    <div class="mc-ic" style="background:rgba(212,168,67,.1);"><i class="ti ti-calendar-event" style="color:var(--gold);" aria-hidden="true"></i></div>
+    <p class="mc-t" id="mn4">預約諮詢</p>
+    <p class="mc-s" id="mn4s">面見核實命盤</p>
+  </div>
+</div>
+<div style="height:16px;"></div>
+</div>
+<div class="bnav">
+  <button class="ni on" onclick="go('s-home')"><i class="ti ti-home"></i><span id="bn1">主頁</span></button>
+  <button class="ni" onclick="go('s-fortune')"><i class="ti ti-sun"></i><span id="bn2">運程</span></button>
+  <button class="ni" onclick="go('s-tips')"><i class="ti ti-plant-2"></i><span id="bn3">風水</span></button>
+  <button class="ni" onclick="go('s-lucky')"><i class="ti ti-sparkles"></i><span id="bn4">幸運</span></button>
+  <button class="ni" onclick="go('s-book')"><i class="ti ti-calendar-event"></i><span id="bn5">預約</span></button>
+</div>
+</div>
+
+<!-- FORTUNE -->
+<div class="screen" id="s-fortune">
+<div class="page-hdr">
+  <div class="back-row">
+    <button class="back-btn" onclick="go('s-home')"><i class="ti ti-arrow-left" style="font-size:16px;" aria-hidden="true"></i><span id="back-f">返回</span></button>
+    <span class="tag"><i class="ti ti-user" style="font-size:11px;" aria-hidden="true"></i><span id="pers-tag">專屬你的預測</span></span>
+  </div>
+  <h2 id="fort-h2">每日運程</h2>
+  <p class="sub" id="fort-sub">根據你的八字命盤推算</p>
+</div>
+<div class="scroll">
+<div class="date-row">
+  <div class="dcell"><p class="dd" id="d1">一</p><p class="dn">19</p></div>
+  <div class="dcell"><p class="dd" id="d2">二</p><p class="dn">20</p></div>
+  <div class="dcell"><p class="dd" id="d3">三</p><p class="dn">21</p></div>
+  <div class="dcell"><p class="dd" id="d4">四</p><p class="dn">22</p></div>
+  <div class="dcell on"><p class="dd" id="d5">五</p><p class="dn">23</p></div>
+  <div class="dcell"><p class="dd" id="d6">六</p><p class="dn">24</p></div>
+  <div class="dcell"><p class="dd" id="d7">日</p><p class="dn">25</p></div>
+</div>
+<div id="fortune-cards" style="padding:4px 16px 0;display:flex;flex-direction:column;gap:10px;"></div>
+<div style="height:20px;"></div>
+</div>
+<div class="bnav">
+  <button class="ni" onclick="go('s-home')"><i class="ti ti-home"></i><span id="bn1f">主頁</span></button>
+  <button class="ni on"><i class="ti ti-sun"></i><span id="bn2f">運程</span></button>
+  <button class="ni" onclick="go('s-tips')"><i class="ti ti-plant-2"></i><span id="bn3f">風水</span></button>
+  <button class="ni" onclick="go('s-lucky')"><i class="ti ti-sparkles"></i><span id="bn4f">幸運</span></button>
+  <button class="ni" onclick="go('s-book')"><i class="ti ti-calendar-event"></i><span id="bn5f">預約</span></button>
+</div>
+</div>
+
+<!-- TIPS -->
+<div class="screen" id="s-tips">
+<div class="page-hdr">
+  <div class="back-row">
+    <button class="back-btn" onclick="go('s-home')"><i class="ti ti-arrow-left" style="font-size:16px;" aria-hidden="true"></i><span id="back-tp">返回</span></button>
+    <span class="tag" id="tips-tag">專屬你的配置</span>
+  </div>
+  <h2 id="tips-h2">風水貼士</h2>
+  <p class="sub" id="tips-sub">根據八字・提供具體行動步驟</p>
+</div>
+<div class="scroll">
+<div class="cat-row">
+  <div class="cpill on" id="cat-a">全部</div>
+  <div class="cpill" id="cat-w">財運</div>
+  <div class="cpill" id="cat-c">事業</div>
+  <div class="cpill" id="cat-h">居家</div>
+  <div class="cpill" id="cat-l">感情</div>
+</div>
+<div id="tips-list"></div>
+<div style="height:20px;"></div>
+</div>
+<div class="bnav">
+  <button class="ni" onclick="go('s-home')"><i class="ti ti-home"></i><span id="bn1tp">主頁</span></button>
+  <button class="ni" onclick="go('s-fortune')"><i class="ti ti-sun"></i><span id="bn2tp">運程</span></button>
+  <button class="ni on"><i class="ti ti-plant-2"></i><span id="bn3tp">風水</span></button>
+  <button class="ni" onclick="go('s-lucky')"><i class="ti ti-sparkles"></i><span id="bn4tp">幸運</span></button>
+  <button class="ni" onclick="go('s-book')"><i class="ti ti-calendar-event"></i><span id="bn5tp">預約</span></button>
+</div>
+</div>
+
+<!-- LUCKY -->
+<div class="screen" id="s-lucky">
+<div class="page-hdr">
+  <div class="back-row"><button class="back-btn" onclick="go('s-home')"><i class="ti ti-arrow-left" style="font-size:16px;" aria-hidden="true"></i><span id="back-lk">返回</span></button></div>
+  <h2 id="lucky-h2">今日幸運元素</h2>
+  <p class="sub" id="lucky-sub">根據你的八字日主推算</p>
+</div>
+<div class="scroll">
+  <div class="sec-lbl" id="lbl-lc">幸運顏色</div>
+  <div class="sw-row" id="lucky-colors"></div>
+  <div class="sec-lbl" id="lbl-ln2">幸運數字</div>
+  <div class="nb-row" id="lucky-nums"></div>
+  <div class="sec-lbl" id="lbl-ld">吉祥方位</div>
+  <div class="compass-wrap">
+    <div class="compass"><div class="cr"><div class="cneedle"></div><span class="cdir n" id="cd-n">北</span><span class="cdir s" id="cd-s">南</span><span class="cdir e" id="cd-e">東</span><span class="cdir w" id="cd-w">西</span></div></div>
+    <p class="compass-lbl" id="lucky-dir-lbl">北方為今日吉向</p>
+  </div>
+  <div class="infobox">
+    <p class="ib-t" id="lucky-why-t">為何是這些元素？</p>
+    <p class="ib-b" id="lucky-why-b">以上顏色、數字及方位均對應你的喜用神，能激活日主能量，與2025年流年氣場協調共振。</p>
+  </div>
+  <div style="height:20px;"></div>
+</div>
+<div class="bnav">
+  <button class="ni" onclick="go('s-home')"><i class="ti ti-home"></i><span id="bn1lk">主頁</span></button>
+  <button class="ni" onclick="go('s-fortune')"><i class="ti ti-sun"></i><span id="bn2lk">運程</span></button>
+  <button class="ni" onclick="go('s-tips')"><i class="ti ti-plant-2"></i><span id="bn3lk">風水</span></button>
+  <button class="ni on"><i class="ti ti-sparkles"></i><span id="bn4lk">幸運</span></button>
+  <button class="ni" onclick="go('s-book')"><i class="ti ti-calendar-event"></i><span id="bn5lk">預約</span></button>
+</div>
+</div>
+
+<!-- BOOK -->
+<div class="screen" id="s-book">
+<div class="page-hdr">
+  <div class="back-row"><button class="back-btn" onclick="go('s-home')"><i class="ti ti-arrow-left" style="font-size:16px;" aria-hidden="true"></i><span id="back-bk">返回</span></button></div>
+  <h2 id="book-h2">預約諮詢</h2>
+  <p class="sub" id="book-sub">WhatsApp直接預約 · 24小時內確認</p>
+</div>
+<div class="scroll">
+  <div class="master-card">
+    <div class="master-av">楊</div>
+    <div>
+      <p class="master-t" id="m-name">楊師傅</p>
+      <p class="master-s" id="m-title">認證八字風水命理師</p>
+      <p class="master-s" id="m-exp">25年以上經驗</p>
+    </div>
+  </div>
+  <div class="book-card">
+    <div class="bc-hdr"><h3 id="bk1-t">八字核實諮詢</h3><p class="bc-p" id="bk1-p">最受歡迎 · RM 380 · 60分鐘</p></div>
+    <div class="bc-body">
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk1-f1">出生時間核實</p><p class="br-s" id="bk1-f1s">確認八字命盤準確無誤</p></div></div>
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk1-f2">核實後命盤即時更新</p></div></div>
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk1-f3">終身準確每日運程</p></div></div>
+      <a class="btn-wa" href="https://wa.me/85259048581?text=你好，我想預約八字核實諮詢（RM380）。" target="_blank">
+        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span id="wa1">立即WhatsApp預約</span>
+      </a>
+    </div>
+  </div>
+  <div class="book-card" style="margin-bottom:20px;">
+    <div class="bc-hdr" style="background:#0a2e1e;"><h3 id="bk2-t">完整命盤深度分析</h3><p class="bc-p" id="bk2-p">深度推算 · RM 680 · 90分鐘</p></div>
+    <div class="bc-body">
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk2-f1">包含核實諮詢全部內容</p></div></div>
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk2-f2">十年大運週期深度規劃</p></div></div>
+      <div class="bc-row"><i class="ti ti-check" aria-hidden="true"></i><div><p class="br-t" id="bk2-f3">事業・財富・感情全面策略</p></div></div>
+      <a class="btn-wa" href="https://wa.me/85259048581?text=你好，我想預約完整命盤深度分析（RM680）。" target="_blank" style="background:#0f6e56;">
+        <i class="ti ti-brand-whatsapp" aria-hidden="true"></i><span id="wa2">立即WhatsApp預約</span>
+      </a>
+    </div>
+  </div>
+</div>
+<div class="bnav">
+  <button class="ni" onclick="go('s-home')"><i class="ti ti-home"></i><span id="bn1bk">主頁</span></button>
+  <button class="ni" onclick="go('s-fortune')"><i class="ti ti-sun"></i><span id="bn2bk">運程</span></button>
+  <button class="ni" onclick="go('s-tips')"><i class="ti ti-plant-2"></i><span id="bn3bk">風水</span></button>
+  <button class="ni" onclick="go('s-lucky')"><i class="ti ti-sparkles"></i><span id="bn4bk">幸運</span></button>
+  <button class="ni on"><i class="ti ti-calendar-event"></i><span id="bn5bk">預約</span></button>
+</div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+const HS=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const EB=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const HSE=['木','木','火','火','土','土','金','金','水','水'];
+const EBE=['水','土','木','木','土','火','火','土','金','金','土','水'];
+const EC={木:'#3b8c3b',火:'#c0392b',土:'#a0692b',金:'#7a7a7a',水:'#1a5fa5'};
+const FAV={木:['水','金'],火:['木','土'],土:['火','金'],金:['土','水'],水:['金','木']};
+const AVOID={木:'火',火:'土',土:'金',金:'水',水:'木'};
+
+let LANG='tc';
+let UD={};
+
+const STR={
+tc:{
+  wlH1:'日日財運',wlSub:'DayDay Fortune',wlDesc:'由楊師傅主理<br>AI深度命理分析系統',wlCta:'揭開我的命運',
+  f1t:'AI深度八字分析',f1s:'真實四柱・大運・流年推算',f2t:'每日個人化運程',f2s:'根據你的八字每天更新',f3t:'風水貼士・幸運元素',f3s:'具體行動步驟指引',
+  backWl:'返回',dobH2:'輸入出生資料',dobSub:'命盤根基 — 所有推算由此而來',lblName:'姓名',lblDob:'出生日期',lblTime:'出生時間',lblTimeN:'★ 影響八字準確性',lblGender:'性別',optM:'男',optF:'女',
+  dobNote:'不確定出生時間？可先用估計，之後可安排面見核實更正。',dobCta:'立即計算我的八字',
+  loadT:'正在深度分析命盤',loadS:'排列四柱・計算大運・分析流年',
+  baziH2:'命盤分析',baziSub:'四柱 · 大運 · 流年 · AI深度推算',
+  lbl4p:'四柱命盤',lbl5e:'五行分析',lblDm:'日主分析',lblDy:'大運（十年運程）',lblLn:'流年（2022–2028）',lblYa:'今年運勢 2025',lblWa:'財運分析',lblCa:'事業分析',
+  vbT:'核實你的八字',vbB:'出生時間有誤差會改變整個命盤。安排面見諮詢，確保終身準確。',waV:'WhatsApp 預約核實',skipBtn:'繼續使用免費版本',
+  homeLogo:'日日財運',hfDate:'今日',hfTxt:'財氣強勁，把握今日機遇。',lp1:'財運',lp2:'事業',lp3:'感情',
+  nudgeT:'提升準確度',nudgeS:'安排面見核實你的八字',nudgeWa:'WhatsApp',
+  mn1:'每日運程',mn1s:'個人化預測',mn2:'風水貼士',mn2s:'具體行動指引',mn3:'幸運元素',mn3s:'顏色・數字・方位',mn4:'預約諮詢',mn4s:'面見核實命盤',
+  bn:['主頁','運程','風水','幸運','預約'],
+  backF:'返回',persTag:'專屬你的預測',fortH2:'每日運程',fortSub:'根據你的八字命盤推算',
+  days:['一','二','三','四','五','六','日'],
+  backTp:'返回',tipTag:'專屬你的配置',tipsH2:'風水貼士',tipsSub:'根據八字・提供具體行動步驟',
+  catA:'全部',catW:'財運',catC:'事業',catH:'居家',catL:'感情',
+  tipSee:'查看具體做法',tipHide:'收起',
+  backLk:'返回',luckyH2:'今日幸運元素',luckySub:'根據你的八字日主推算',lblLc:'幸運顏色',lblLn2:'幸運數字',lblLd:'吉祥方位',luckyWhyT:'為何是這些元素？',luckyWhyB:'以上顏色、數字及方位均對應你的喜用神，能激活日主能量，與2025年流年氣場協調共振。',dirN:'北',dirS:'南',dirE:'東',dirW:'西',
+  backBk:'返回',bookH2:'預約諮詢',bookSub:'WhatsApp直接預約 · 24小時內確認',mName:'楊師傅',mTitle:'認證八字風水命理師',mExp:'25年以上經驗',
+  bk1T:'八字核實諮詢',bk1P:'最受歡迎 · RM 380 · 60分鐘',bk1F1:'出生時間核實',bk1F1s:'確認八字命盤準確無誤',bk1F2:'核實後命盤即時更新',bk1F3:'終身準確每日運程',wa1:'立即WhatsApp預約',
+  bk2T:'完整命盤深度分析',bk2P:'深度推算 · RM 680 · 90分鐘',bk2F1:'包含核實諮詢全部內容',bk2F2:'十年大運週期深度規劃',bk2F3:'事業・財富・感情全面策略',wa2:'立即WhatsApp預約',
+  dmPre:'日主：',nowLbl:'現在',
+  fortCards:[
+    {t:'整體運勢',b:'今日能量對你的日主極為有利，天干地支互相配合，形成強力吉局。把握今天的一切機遇，果斷行動，不宜猶豫。',dt:'命盤根據',dd:'今日日柱與你的日主五行相生，喜用神受到激活，是難得的吉日。',stars:'★★★★★'},
+    {t:'財運',b:'財星得令，正財偏財雙旺。上午九時至十一時及下午一時至三時為幸運時辰，適合洽談生意、簽署合約或進行重要財務決策。',dt:'具體行動',dd:'今天宜主動開口談錢，不宜等待。若有投資決定，可於上午時段執行。',stars:'★★★★★'},
+    {t:'事業',b:'同事及上司今日對你的想法特別接納，是提出計劃或爭取晉升的好時機。把握午前的思維高峰期。',dt:'具體行動',dd:'上午十時前提交重要報告或提案，效果最佳。下午五時後避免與同事起爭執。',stars:'★★★★☆'},
+    {t:'感情',b:'與親密之人今日容易有磨擦，宜多聆聽，少爭辯。晚上六時後能量趨緩，適合靜靜相處。',dt:'具體行動',dd:'今日宜送小禮物或主動關心伴侶，化解潛在的磨擦。避免在晚飯時提及敏感話題。',stars:'★★★☆☆'},
+    {t:'健康',b:'活力充沛，適合進行有氧運動。注意腎臟保健，多飲水。晚上避免過食，尤其是辛辣食物。',dt:'具體行動',dd:'建議今日游泳或步行三十分鐘。睡前泡腳十五分鐘有助安眠。',stars:'★★★★☆'},
+  ],
+  tips:[
+    {t:'在財位放置流水擺設激活財氣',cat:'財運',ic:'ti-droplet',icC:'#1a5fa5',icBg:'rgba(26,95,165,.15)',
+     body:'流水代表財氣川流不息。擺放位置須根據你當年飛星財位而定，2025年財位在東南方。',
+     stepsT:'具體步驟',
+     steps:'① 購買小型電動噴泉或魚缸（直徑約30厘米以上）\n② 量度客廳東南角（135–225度方位）\n③ 置放時確保水流方向朝向房屋中心\n④ 每週換水一次，保持清潔\n⑤ 避免在臥室放置，以免影響睡眠'},
+    {t:'書桌放置金屬擺設提升決策力',cat:'事業',ic:'ti-circle',icC:'#7a7a7a',icBg:'rgba(122,122,122,.15)',
+     body:'金元素生水，強化你的水日主思維敏銳度。金屬擺設有助聚氣，提升邏輯判斷及談判能力。',
+     stepsT:'具體步驟',
+     steps:'① 選擇圓形金屬擺設（圓代表金元素圓滿）\n② 擺放於書桌右手邊（白虎位，助事業貴人）\n③ 尺寸以拳頭大小為佳，不宜過大\n④ 每月以乾布擦拭，保持光亮\n⑤ 適合材質：銅、鐵、不鏽鋼均可'},
+    {t:'避免頭向沖剋方位睡覺',cat:'居家',ic:'ti-bed',icC:'#c0392b',icBg:'rgba(192,57,43,.12)',
+     body:'頭向沖剋方位睡會觸動沖剋，影響睡眠質素及健康運。你的吉向需根據你的卦命計算。',
+     stepsT:'具體步驟',
+     steps:'① 使用羅盤或手機指南針確認床頭方向\n② 你的吉向為東方或西北方\n③ 如房間限制無法更換方向，可在床頭放置黑色或藍色抱枕化解\n④ 確保床頭有實牆靠背，不可對門對廁所\n⑤ 床尾不可正對鏡子'},
+    {t:'在感情位放置粉晶催旺桃花',cat:'感情',ic:'ti-heart',icC:'#c0392b',icBg:'rgba(192,57,43,.12)',
+     body:'粉晶屬土元素，能調和情感能量，化解自刑帶來的感情磨擦，吸引正面桃花。',
+     stepsT:'具體步驟',
+     steps:'① 購買天然粉晶球（直徑5厘米以上，非染色）\n② 2025年桃花位在北方，放置於家中北面角落\n③ 購入後先以流水清洗，再在月光下淨化一晚\n④ 單身者放粉晶球；已有伴侶者放粉晶愛心\n⑤ 每月農曆初一及十五以清水擦拭充能'},
+    {t:'2025年五黃位禁忌事項',cat:'居家',ic:'ti-alert-triangle',icC:'#d97706',icBg:'rgba(217,119,6,.12)',
+     body:'2025年五黃凶星飛臨東南方，動土、裝修或放置嘈雜物件均會激發凶氣，影響健康及財運。',
+     stepsT:'具體步驟',
+     steps:'① 量度家中東南方向（112.5–157.5度）\n② 此位置避免裝修、打釘、放置電器\n③ 放置銅製六帝錢或銅葫蘆化解五黃\n④ 不宜在此方向主臥房入睡\n⑤ 如辦公室東南有動工，宜安放化煞符'},
+  ],
+  dmAnalysis:{
+    木:'日主甲乙木，性格積極進取、富有創意及同情心。喜用神為水及金，水能生木助旺日主，金能制木令你更有紀律。忌火過旺耗洩精力。最佳事業：教育、醫療、設計、環保。',
+    火:'日主丙丁火，性格熱情、表達力強、天生領袖氣質。喜用神為木及土，木能生火助威，土能收納火能。忌水剋制。最佳事業：銷售、演藝、管理、公關。',
+    土:'日主戊己土，性格踏實可靠、耐性強、重視穩定。喜用神為火及金，火生土助旺，金洩土秀。忌木剋土。最佳事業：地產、農業、物流、建築。',
+    金:'日主庚辛金，性格嚴謹、原則性強、邏輯清晰。喜用神為土及水，土生金助旺，水洩金秀顯智慧。忌火剋金。最佳事業：法律、工程、金融、精密工業。',
+    水:'日主壬癸水，性格靈活、直覺敏銳、善於適應。喜用神為金及木，金生水助旺，木洩水秀顯才華。忌土剋水。最佳事業：金融、科技、創意、諮詢。'
+  },
+  luckyColors:{
+    木:['藍色 · 水','銀色 · 金','靛青 · 水'],火:['紅色 · 火','綠色 · 木','棕色 · 土'],
+    土:['紅色 · 火','棕色 · 土','銀色 · 金'],金:['金黃 · 土','銀色 · 金','米色 · 土'],
+    水:['銀色 · 金','藍色 · 水','綠色 · 木']
+  },
+  luckyDir:{木:'東方',火:'南方',土:'中央',金:'西方',水:'北方'},
+  luckyNums:{木:[3,4,8],火:[2,7,9],土:[2,5,8],金:[4,9,6],水:[1,6,8]},
+  luckyDirLbl:{木:'東方為你的吉向',火:'南方為你的吉向',土:'中央為你的吉向',金:'西方為你的吉向',水:'北方為你的吉向'},
+  luckyWhyMap:{
+    木:'木日主喜用水及金，藍色（水）、銀色（金）能激活你的喜用神，強化整體運勢。數字3、4、8應用於重要事務，方位東方能帶來木元素的生長能量。',
+    火:'火日主喜用木及土，紅色（火）、綠色（木）能激活你的喜用神，強化整體運勢。數字2、7、9應用於重要事務，方位南方能帶來火元素的熱能。',
+    土:'土日主喜用火及金，紅色（火）、棕色（土）能激活你的喜用神，強化整體運勢。數字2、5、8應用於重要事務，方位中央能帶來土元素的穩定能量。',
+    金:'金日主喜用土及水，金黃色（土）、銀色（金）能激活你的喜用神，強化整體運勢。數字4、9、6應用於重要事務，方位西方能帶來金元素的精準能量。',
+    水:'水日主喜用金及木，銀色（金）、藍色（水）能激活你的喜用神，強化整體運勢。數字1、6、8應用於重要事務，方位北方能帶來水元素的流動能量。'
+  }
+},
+en:{
+  wlH1:'DayDay Fortune',wlSub:'日日財運',wlDesc:'Destiny analysis by Master Yeung<br>Powered by AI deep thinking',wlCta:'Reveal My Destiny',
+  f1t:'AI Deep BaZi Analysis',f1s:'Four Pillars · Grand Cycles · Annual Analysis',f2t:'Daily Personalised Fortune',f2s:'Updated every day from your chart',f3t:'Fengshui Tips & Lucky Elements',f3s:'Specific action steps included',
+  backWl:'Back',dobH2:'Your Birth Details',dobSub:'The foundation of your entire destiny reading',lblName:'Full name',lblDob:'Date of birth',lblTime:'Time of birth',lblTimeN:'★ Critical for accuracy',lblGender:'Gender',optM:'Male',optF:'Female',
+  dobNote:'Not sure of your exact birth time? Use your best estimate — it can be verified and corrected in person later.',dobCta:'Calculate My BaZi Now',
+  loadT:'Analysing Your Destiny Chart',loadS:'Computing Four Pillars · Grand Cycles · Annual Pillars',
+  baziH2:'Destiny Chart',baziSub:'Four Pillars · Grand Cycles · Annual · AI Analysis',
+  lbl4p:'Four Pillars',lbl5e:'Five Elements',lblDm:'Day Master',lblDy:'Grand Fortune Cycles (大運)',lblLn:'Annual Pillars 2022–2028 (流年)',lblYa:'2025 Annual Forecast',lblWa:'Wealth Analysis',lblCa:'Career Analysis',
+  vbT:'Verify Your BaZi',vbB:'A wrong birth time changes your entire chart. Book a face-to-face session for lifetime accuracy.',waV:'WhatsApp to Book Verification',skipBtn:'Continue Free Version',
+  homeLogo:'DayDay Fortune',hfDate:'Today',hfTxt:'Strong wealth energy flows your way. Seize today\'s opportunities.',lp1:'Wealth',lp2:'Career',lp3:'Love',
+  nudgeT:'Unlock True Accuracy',nudgeS:'Book a face-to-face chart verification',nudgeWa:'WhatsApp',
+  mn1:'Daily Fortune',mn1s:'Personalised for you',mn2:'Fengshui Tips',mn2s:'Specific action steps',mn3:'Lucky Elements',mn3s:'Colors · Numbers · Directions',mn4:'Book Session',mn4s:'Face-to-face consultation',
+  bn:['Home','Fortune','Tips','Lucky','Book'],
+  backF:'Back',persTag:'Personalised for You',fortH2:'Daily Fortune',fortSub:'Derived from your personal BaZi chart',
+  days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+  backTp:'Back',tipTag:'Curated for you',tipsH2:'Fengshui Tips',tipsSub:'Specific action steps based on your BaZi chart',
+  catA:'All',catW:'Wealth',catC:'Career',catH:'Home',catL:'Love',
+  tipSee:'See how to do it',tipHide:'Hide',
+  backLk:'Back',luckyH2:"Today's Lucky Elements",luckySub:'Derived from your Day Master',lblLc:'Lucky colours',lblLn2:'Lucky numbers',lblLd:'Auspicious direction',luckyWhyT:'Why these elements?',luckyWhyB:'These colours, numbers and directions correspond to your favourable elements, activating your Day Master and harmonising with 2025 annual energy.',dirN:'N',dirS:'S',dirE:'E',dirW:'W',
+  backBk:'Back',bookH2:'Book a Session',bookSub:'WhatsApp direct · Confirmed within 24 hours',mName:'Master Yeung',mTitle:'Certified BaZi & Fengshui Master',mExp:'25+ years experience',
+  bk1T:'BaZi Verification Session',bk1P:'Most popular · RM 380 · 60 min',bk1F1:'Birth time verification',bk1F1s:'Confirm your chart is 100% accurate',bk1F2:'Corrected chart updated in-app instantly',bk1F3:'Lifetime accurate daily readings',wa1:'WhatsApp to Book Now',
+  bk2T:'Full Destiny Reading',bk2P:'Deep analysis · RM 680 · 90 min',bk2F1:'Everything in verification, plus',bk2F2:'10-year grand cycle planning',bk2F3:'Career, wealth & relationship strategy',wa2:'WhatsApp to Book Now',
+  dmPre:'Day Master: ',nowLbl:'Now',
+  fortCards:[
+    {t:'Overall Fortune',b:'Exceptional energy today — your Day Master is fully activated by today\'s stem-branch combination. Seize every opportunity; act decisively without hesitation.',dt:'BaZi Basis',dd:"Today's day pillar generates energy for your Day Master, activating your favourable elements. A rare and auspicious day.",stars:'★★★★★'},
+    {t:'Wealth & Money',b:'Wealth stars are dominant — both direct and indirect wealth are strong. Lucky hours: 9–11am and 1–3pm are ideal for business talks, contract signings, or major financial decisions.',dt:'Action Steps',dd:'Initiate money conversations today — do not wait. If you have an investment decision, execute it in the morning hours.',stars:'★★★★★'},
+    {t:'Career & Business',b:'Colleagues and superiors are unusually receptive to your ideas today. An excellent time to present proposals or pursue promotion. Peak mental clarity is before noon.',dt:'Action Steps',dd:'Submit important reports or proposals before 10am for best results. Avoid conflict with colleagues after 5pm.',stars:'★★★★☆'},
+    {t:'Love & Relationships',b:'Close relationships may have some friction today. Practice active listening over talking. Energy settles after 6pm — a good time for quiet togetherness.',dt:'Action Steps',dd:'A small gesture or checking in on your partner helps defuse potential friction. Avoid sensitive topics during dinner.',stars:'★★★☆☆'},
+    {t:'Health & Wellbeing',b:'Good vitality today. Well-suited for aerobic exercise. Stay hydrated and support kidney health. Avoid overeating in the evening, especially spicy food.',dt:'Action Steps',dd:'Consider a 30-minute swim or walk. Soaking feet in warm water before bed for 15 minutes aids sleep.',stars:'★★★★☆'},
+  ],
+  tips:[
+    {t:'Place a water feature in your wealth corner',cat:'Wealth',ic:'ti-droplet',icC:'#1a5fa5',icBg:'rgba(26,95,165,.15)',
+     body:'Moving water represents continuous wealth flow. The 2025 wealth star is in the southeast — placement there maximises the effect.',
+     stepsT:'Step-by-step guide',
+     steps:'① Buy a small electric fountain or fish tank (30cm+ diameter)\n② Locate the southeast corner of your living room (135–225°)\n③ Ensure water flows toward the centre of the home\n④ Change the water weekly to keep it clean\n⑤ Avoid placing water features in the bedroom'},
+    {t:'Place metal objects on your desk for career clarity',cat:'Career',ic:'ti-circle',icC:'#7a7a7a',icBg:'rgba(122,122,122,.15)',
+     body:'Metal generates Water — strengthening your Water Day Master\'s analytical power. Metal objects help gather energy and enhance logic and negotiation skills.',
+     stepsT:'Step-by-step guide',
+     steps:'① Choose a round metal ornament (round = Metal element fullness)\n② Place on the right side of your desk (White Tiger position, attracts helpful people)\n③ Size should be roughly fist-sized — not too large\n④ Polish monthly with a dry cloth to keep it bright\n⑤ Suitable materials: bronze, iron, stainless steel'},
+    {t:'Avoid sleeping with your head facing your clash direction',cat:'Home',ic:'ti-bed',icC:'#c0392b',icBg:'rgba(192,57,43,.12)',
+     body:'Sleeping with your head facing a clash direction activates conflict energy, affecting sleep quality and health luck.',
+     stepsT:'Step-by-step guide',
+     steps:'① Use a compass or phone compass app to check your bed head direction\n② Your auspicious directions are East or Northwest\n③ If you cannot reposition, place a black or dark blue pillow at the headboard to neutralise\n④ Ensure solid wall behind the headboard — never face a door or bathroom\n⑤ Do not position bed feet directly facing a mirror'},
+    {t:'Place rose quartz to activate love energy',cat:'Love',ic:'ti-heart',icC:'#c0392b',icBg:'rgba(192,57,43,.12)',
+     body:'Rose quartz carries Earth energy that harmonises emotional frequencies, dissolves self-clash tension in your chart, and attracts positive relationship energy.',
+     stepsT:'Step-by-step guide',
+     steps:'① Buy a natural rose quartz sphere (5cm+ diameter, not dyed)\n② The 2025 romance position is North — place it in the north corner of your home\n③ After purchase, rinse under running water then leave overnight in moonlight\n④ Singles: use a sphere; couples: use a heart shape\n⑤ Cleanse with clean water on the 1st and 15th of each lunar month'},
+    {t:'2025 Five Yellow star area restrictions',cat:'Home',ic:'ti-alert-triangle',icC:'#d97706',icBg:'rgba(217,119,6,.12)',
+     body:'In 2025 the Five Yellow inauspicious star flies to the Southeast. Renovation, drilling, or placing noisy appliances here activates negative energy affecting health and wealth.',
+     stepsT:'Step-by-step guide',
+     steps:'① Identify the southeast sector of your home (112.5–157.5°)\n② Avoid renovation, nailing, or placing loud appliances in this area\n③ Place a brass Wu Lou (gourd) or six Emperor coins to neutralise\n④ Avoid using a bedroom in this sector as your main sleeping space\n⑤ If your office has construction to the southeast, place a neutralising charm'},
+  ],
+  dmAnalysis:{
+    木:'Wood Day Master — growth-oriented, creative, compassionate. Favourable elements: Water (nourishes Wood) and Metal (structures it). Avoid excess Fire. Best careers: education, healthcare, design, environmental fields.',
+    火:'Fire Day Master — passionate, expressive, natural leader. Favourable elements: Wood (fuels Fire) and Earth (channels energy). Avoid Water. Best careers: sales, entertainment, management, PR.',
+    土:'Earth Day Master — reliable, patient, stability-focused. Favourable elements: Fire (strengthens Earth) and Metal (refines it). Avoid Wood. Best careers: real estate, agriculture, logistics, construction.',
+    金:'Metal Day Master — disciplined, principled, analytical. Favourable elements: Earth (supports Metal) and Water (reveals brilliance). Avoid Fire. Best careers: law, engineering, finance, precision industries.',
+    水:'Water Day Master — intuitive, adaptable, fluid. Favourable elements: Metal (generates Water) and Wood (channels talents). Avoid Earth. Best careers: finance, technology, creative industries, consulting.'
+  },
+  luckyColors:{
+    木:['Navy Blue · Water','Silver · Metal','Indigo · Water'],火:['Red · Fire','Green · Wood','Brown · Earth'],
+    土:['Red · Fire','Brown · Earth','Silver · Metal'],金:['Gold · Earth','Silver · Metal','Cream · Earth'],
+    水:['Silver · Metal','Navy Blue · Water','Green · Wood']
+  },
+  luckyDir:{木:'East',火:'South',土:'Centre',金:'West',水:'North'},
+  luckyNums:{木:[3,4,8],火:[2,7,9],土:[2,5,8],金:[4,9,6],水:[1,6,8]},
+  luckyDirLbl:{木:'East is your auspicious direction',火:'South is your auspicious direction',土:'Centre is your auspicious direction',金:'West is your auspicious direction',水:'North is your auspicious direction'},
+  luckyWhyMap:{
+    木:'Your Wood Day Master is nourished by Water and Metal. Blue (Water) and Silver (Metal) activate your favourable elements. Numbers 3, 4, 8 align with Wood and Water energy. Face East for maximum positive energy flow.',
+    火:'Your Fire Day Master is fuelled by Wood and supported by Earth. Red (Fire) and Green (Wood) activate your favourable elements. Numbers 2, 7, 9 align with Fire energy. Face South for maximum positive energy flow.',
+    土:'Your Earth Day Master is strengthened by Fire and refined by Metal. Red (Fire) and Brown (Earth) activate your favourable elements. Numbers 2, 5, 8 align with Earth energy. Face the Centre for grounding energy.',
+    金:'Your Metal Day Master is supported by Earth and revealed by Water. Gold (Earth) and Silver (Metal) activate your favourable elements. Numbers 4, 9, 6 align with Metal energy. Face West for precision and clarity.',
+    水:'Your Water Day Master is generated by Metal and expressed through Wood. Silver (Metal) and Blue (Water) activate your favourable elements. Numbers 1, 6, 8 align with Water energy. Face North for maximum flow and intuition.'
+  }
+}
+};
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  el.classList.add('active');
+  el.classList.add('fade-in');
+  setTimeout(()=>el.classList.remove('fade-in'),400);
+  updateNavActive(id);
+}
+
+function updateNavActive(id){
+  const map={
+    's-home':0,'s-fortune':1,'s-tips':2,'s-lucky':3,'s-book':4
+  };
+  const idx=map[id];
+  if(idx===undefined)return;
+  const navSets=[
+    ['bn1','bn2','bn3','bn4','bn5'],
+    ['bn1f','bn2f','bn3f','bn4f','bn5f'],
+    ['bn1tp','bn2tp','bn3tp','bn4tp','bn5tp'],
+    ['bn1lk','bn2lk','bn3lk','bn4lk','bn5lk'],
+    ['bn1bk','bn2bk','bn3bk','bn4bk','bn5bk']
+  ];
+  const current=document.getElementById(id);
+  if(!current)return;
+  current.querySelectorAll('.ni').forEach((ni,i)=>{
+    ni.classList.toggle('on',i===idx);
+  });
+}
+
+function setLang(l){
+  LANG=l;
+  const t=STR[l];
+  ['lb-tc','lb-en'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('on');});
+  ['hlt-tc','hlt-en'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('on');});
+  const lbEl=document.getElementById('lb-'+l);
+  const hltEl=document.getElementById('hlt-'+(l==='tc'?'tc':'en'));
+  if(lbEl)lbEl.classList.add('on');
+  if(hltEl)hltEl.classList.add('on');
+  const simple={
+    'wl-h1':t.wlH1,'wl-sub':t.wlSub,'wl-cta':t.wlCta,
+    'f1t':t.f1t,'f1s':t.f1s,'f2t':t.f2t,'f2s':t.f2s,'f3t':t.f3t,'f3s':t.f3s,
+    'back-wl':t.backWl,'dob-h2':t.dobH2,'dob-sub':t.dobSub,'lbl-name':t.lblName,'lbl-dob':t.lblDob,'lbl-time':t.lblTime,'lbl-time-n':t.lblTimeN,'lbl-gender':t.lblGender,'opt-m':t.optM,'opt-f':t.optF,'dob-note':t.dobNote,'dob-cta':t.dobCta,
+    'load-t':t.loadT,'load-s':t.loadS,
+    'bazi-h2':t.baziH2,'bazi-sub':t.baziSub,
+    'lbl-4p':t.lbl4p,'lbl-5e':t.lbl5e,'lbl-dm':t.lblDm,'lbl-dy':t.lblDy,'lbl-ln':t.lblLn,'lbl-ya':t.lblYa,'lbl-wa':t.lblWa,'lbl-ca':t.lblCa,
+    'vb-t':t.vbT,'vb-b':t.vbB,'wa-v':t.waV,'skip-btn':t.skipBtn,
+    'home-logo':t.homeLogo,'hf-date':t.hfDate,'hf-txt':t.hfTxt,'lp1l':t.lp1,'lp2l':t.lp2,'lp3l':t.lp3,
+    'nudge-t':t.nudgeT,'nudge-s':t.nudgeS,'nudge-wa':t.nudgeWa,
+    'mn1':t.mn1,'mn1s':t.mn1s,'mn2':t.mn2,'mn2s':t.mn2s,'mn3':t.mn3,'mn3s':t.mn3s,'mn4':t.mn4,'mn4s':t.mn4s,
+    'back-f':t.backF,'pers-tag':t.persTag,'fort-h2':t.fortH2,'fort-sub':t.fortSub,
+    'd1':t.days[0],'d2':t.days[1],'d3':t.days[2],'d4':t.days[3],'d5':t.days[4],'d6':t.days[5],'d7':t.days[6],
+    'back-tp':t.backTp,'tips-tag':t.tipTag,'tips-h2':t.tipsH2,'tips-sub':t.tipsSub,
+    'cat-a':t.catA,'cat-w':t.catW,'cat-c':t.catC,'cat-h':t.catH,'cat-l':t.catL,
+    'back-lk':t.backLk,'lucky-h2':t.luckyH2,'lucky-sub':t.luckySub,'lbl-lc':t.lblLc,'lbl-ln2':t.lblLn2,'lbl-ld':t.lblLd,'lucky-why-t':t.luckyWhyT,'lucky-why-b':t.luckyWhyB,'cd-n':t.dirN,'cd-s':t.dirS,'cd-e':t.dirE,'cd-w':t.dirW,
+    'back-bk':t.backBk,'book-h2':t.bookH2,'book-sub':t.bookSub,'m-name':t.mName,'m-title':t.mTitle,'m-exp':t.mExp,
+    'bk1-t':t.bk1T,'bk1-p':t.bk1P,'bk1-f1':t.bk1F1,'bk1-f1s':t.bk1F1s,'bk1-f2':t.bk1F2,'bk1-f3':t.bk1F3,'wa1':t.wa1,
+    'bk2-t':t.bk2T,'bk2-p':t.bk2P,'bk2-f1':t.bk2F1,'bk2-f2':t.bk2F2,'bk2-f3':t.bk2F3,'wa2':t.wa2,
+  };
+  Object.entries(simple).forEach(([id,val])=>{const el=document.getElementById(id);if(el&&val!==undefined)el.textContent=val;});
+  const wlDesc=document.getElementById('wl-desc');
+  if(wlDesc)wlDesc.innerHTML=t.wlDesc;
+  const navBns=t.bn;
+  [['bn1','bn1f','bn1tp','bn1lk','bn1bk'],[' bn2','bn2f','bn2tp','bn2lk','bn2bk'],['bn3','bn3f','bn3tp','bn3lk','bn3bk'],['bn4','bn4f','bn4tp','bn4lk','bn4bk'],['bn5','bn5f','bn5tp','bn5lk','bn5bk']].forEach((grp,i)=>{grp.forEach(id=>{const el=document.getElementById(id.trim());if(el)el.textContent=navBns[i];});});
+  if(UD.dm){
+    renderLucky(UD.dm);
+    renderTips();
+    renderFortune();
+  }
+}
+
+function getJD(y,m,d,h,mi){
+  let M=m,Y=y,D=d+(h+mi/60)/24;
+  if(M<=2){Y--;M+=12;}
+  let A=Math.floor(Y/100),B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+D+B-1524.5;
+}
+function getDayP(jd){let base=getJD(1900,1,31,12,0),d=Math.floor(jd-base);return{hs:((d%10)+10)%10,eb:((d%12)+12)%12};}
+function getYearP(y){return{hs:((y-4)%10+10)%10,eb:((y-4)%12+12)%12};}
+function getMonthP(y,m){let b=(y-1900)*12+(m-1);return{hs:((b%10)+10)%10,eb:(m+1)%12};}
+function getHourP(dhs,h){let dz=Math.floor((h+1)/2)%12;return{hs:((dhs%5)*2+Math.floor(dz/2))%10,eb:dz};}
+
+function startBaziCalc(){
+  const name=document.getElementById('inp-name').value.trim()||'你';
+  const dob=document.getElementById('inp-dob').value;
+  const time=document.getElementById('inp-time').value||'12:00';
+  const gender=document.getElementById('inp-gender').value;
+  if(!dob)return;
+  go('s-loading');
+  setTimeout(()=>runCalc(name,dob,time,gender),2200);
+}
+
+function runCalc(name,dob,time,gender){
+  const[y,mo,d]=dob.split('-').map(Number);
+  const[h,mi]=time.split(':').map(Number);
+  const jd=getJD(y,mo,d,h,mi);
+  const dayP=getDayP(jd),yearP=getYearP(y),monthP=getMonthP(y,mo),hourP=getHourP(dayP.hs,h);
+  const pillars=[yearP,monthP,dayP,hourP];
+  const dm=HSE[dayP.hs];
+  UD={name,y,mo,d,h,mi,gender,pillars,dm,dayHs:HS[dayP.hs],yearP,fav:FAV[dm],avoid:AVOID[dm]};
+
+  const t=STR[LANG];
+  const labels=LANG==='en'?['Year','Month','Day ★','Hour']:['年','月','日 ★','時'];
+  document.getElementById('four-pillars').innerHTML=pillars.map((p,i)=>{
+    let hse=HSE[p.hs],ebe=EBE[p.eb];
+    return`<div class="pil${i===2?' day':''}"><p class="plbl">${labels[i]}</p><p class="hs" style="color:${EC[hse]};">${HS[p.hs]}</p><p class="hsen" style="color:${EC[hse]};">${LANG==='en'?hse+' ('+HS[p.hs]+')':HSE[p.hs]}</p><p class="eb" style="color:${EC[ebe]};">${EB[p.eb]}</p><p class="eben" style="color:${EC[ebe]};">${EBE[p.eb]}</p></div>`;
+  }).join('');
+
+  const cnt={木:0,火:0,土:0,金:0,水:0};
+  pillars.forEach(p=>{cnt[HSE[p.hs]]++;cnt[EBE[p.eb]]++;});
+  const tot=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const enE={木:'Wood',火:'Fire',土:'Earth',金:'Metal',水:'Water'};
+  document.getElementById('elem-bars').innerHTML=['木','火','土','金','水'].map(e=>{
+    const pct=Math.round(cnt[e]/tot*100);
+    const lbl=LANG==='en'?enE[e]:e;
+    return`<div class="ebar"><div class="ebar-top"><span class="ebar-lbl" style="color:${EC[e]};">${lbl}</span><span class="ebar-pct">${cnt[e]} ${LANG==='en'?'pillars':'柱'} · ${pct}%</span></div><div class="ebar-bg"><div class="ebar-fill" style="background:${EC[e]};width:${pct}%;"></div></div></div>`;
+  }).join('');
+
+  document.getElementById('dm-block').innerHTML=`<p class="ib-t">${t.dmPre}${HS[dayP.hs]}${LANG==='en'?' ('+enE[dm]+')':dm}</p><p class="ib-b">${t.dmAnalysis[dm]}</p>`;
+
+  const fwd=((yearP.hs%2===0&&gender==='M')||(yearP.hs%2!==0&&gender==='F'));
+  let dyHTML='';
+  for(let i=0;i<6;i++){
+    const age=3+i*10,yr=y+age;
+    const dhs=((yearP.hs+(fwd?i:-i))%10+10)%10;
+    const deb=((yearP.eb+(fwd?i:-i))%12+12)%12;
+    const isCur=2025>=yr&&2025<yr+10;
+    const ageLbl=LANG==='en'?`Age ${age}–${age+9}`:`${age}–${age+9}歲`;
+    dyHTML+=`<div class="dyc${isCur?' cur':''}"><p class="dy-a">${ageLbl}</p><p class="dy-h" style="color:${EC[HSE[dhs]]};">${HS[dhs]}（${LANG==='en'?enE[HSE[dhs]]:HSE[dhs]}）</p><p class="dy-e" style="color:${EC[EBE[deb]]};">${EB[deb]}（${LANG==='en'?enE[EBE[deb]]:EBE[deb]}）</p><p class="dy-y">${yr}–${yr+9}</p>${isCur?`<span class="dy-badge">${t.nowLbl}</span>`:''}</div>`;
+  }
+  document.getElementById('dayun-grid').innerHTML=dyHTML;
+
+  let lyHTML='';
+  for(let yr2=2022;yr2<=2028;yr2++){
+    const yp=getYearP(yr2);
+    const isCur2=yr2===2025;
+    lyHTML+=`<div class="lyc${isCur2?' cur':''}"><p class="ly-yr">${yr2}</p><p class="ly-h" style="color:${EC[HSE[yp.hs]]};">${HS[yp.hs]}</p><p class="ly-e" style="color:${EC[EBE[yp.eb]]};">${EB[yp.eb]}</p></div>`;
+  }
+  document.getElementById('liunian-row').innerHTML=lyHTML;
+
+  const cur25=getYearP(2025);
+  const yr25E=HSE[cur25.hs];
+  const good25=FAV[dm].includes(yr25E);
+  const ya25=LANG==='en'
+    ?`2025 (${HS[cur25.hs]}${EB[cur25.eb]}) is ${good25?'highly auspicious':'steady'} for your ${enE[dm]} Day Master. ${good25?'Favourable element is dominant — pursue major opportunities in wealth and career with confidence.':'Consolidate and build foundations. This year prepares you for the next peak cycle.'}`
+    :`2025年（${HS[cur25.hs]}${EB[cur25.eb]}年），對你的${HS[dayP.hs]}${dm}日主而言屬於${good25?'大吉之年，喜用神得令，財運事業均有突破機會，宜積極把握。':'平穩發展之年，宜穩中求進，鞏固基礎，為下一個旺運週期作好準備。'}`;
+  document.getElementById('year-analysis').innerHTML=`<div class="ablock-t"><i class="ti ti-calendar" aria-hidden="true"></i>${t.lblYa}</div><div class="ablock-b">${ya25}</div>`;
+
+  const waStr=LANG==='en'
+    ?`${enE[dm]} Day Masters ${dm==='水'||dm==='金'?'have strong wealth potential in their chart. Wealth stars align with '+enE[FAV[dm][0]]+' and '+enE[FAV[dm][1]]+' energy years. 2025: '+(good25?'Excellent conditions — pursue investments and business expansion.':'Protect and build; wealth peak comes in your next favourable cycle.'):'should build skills and networks now — wealth surges powerfully when favourable element years arrive.'}`
+    :`財星分析：${dm==='水'||dm==='金'?'命盤財星有力，正財偏財均有機會。喜用年份（'+FAV[dm][0]+'、'+FAV[dm][1]+'年份）為財運高峰，宜主動出擊。2025年'+(good25?'財氣旺盛，適合投資及拓展業務。':'財運平穩，宜守成為主，避免過度冒險。'):'命盤財星稍弱，宜先積累實力與人脈，待喜用年份到來時厚積薄發。'}`;
+  document.getElementById('wealth-analysis').innerHTML=`<div class="ablock-t"><i class="ti ti-coin" aria-hidden="true"></i>${t.lblWa}</div><div class="ablock-b">${waStr}</div>`;
+
+  const careerMap={en:{木:'education, healthcare, design, environmental work',火:'sales, entertainment, management, marketing',土:'real estate, agriculture, logistics, construction',金:'law, engineering, finance, precision industry',水:'finance, technology, creative industries, consulting'},tc:{木:'教育、醫療、設計、環保',火:'銷售、演藝、管理、市場推廣',土:'地產、農業、物流、建築',金:'法律、工程、金融、精密工業',水:'金融、科技、創意設計、諮詢'}};
+  const caStr=LANG==='en'
+    ?`${enE[dm]} Day Masters excel in: ${careerMap.en[dm]}. Current grand cycle ${good25?'actively boosts career recognition and leadership opportunities.':'calls for steady relationship-building over bold solo moves.'}`
+    :`${dm}日主適合從事：${careerMap.tc[dm]}。現時大運${good25?'有利事業突破，積極進取可獲貴人賞識。':'宜穩步建立人脈，伺機而動。'}`;
+  document.getElementById('career-analysis').innerHTML=`<div class="ablock-t"><i class="ti ti-briefcase" aria-hidden="true"></i>${t.lblCa}</div><div class="ablock-b">${caStr}</div>`;
+
+  renderLucky(dm);
+  renderTips();
+  renderFortune();
+
+  document.getElementById('hf-txt').textContent=LANG==='en'?`Strong ${enE[dm]} energy today. Your ${enE[FAV[dm][0]]} favourable element is activated.`:`今日${dm}氣強勁，喜用神${FAV[dm][0]}受到激活，把握今日機遇。`;
+  go('s-bazi');
+}
+
+function enterApp(){
+  const t=STR[LANG];
+  const now=new Date();
+  document.getElementById('hf-date').textContent=LANG==='en'
+    ?now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+    :now.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'});
+  go('s-home');
+}
+
+function renderFortune(){
+  const t=STR[LANG];
+  document.getElementById('fortune-cards').innerHTML=t.fortCards.map(fc=>`<div class="card"><div class="card-hdr"><span class="card-title">${fc.t}</span><span class="stars">${fc.stars}</span></div><div class="card-body">${fc.b}<div class="card-detail"><p class="cd-t">${fc.dt}</p><p class="cd-b">${fc.dd}</p></div></div></div>`).join('');
+}
+
+function renderTips(){
+  const t=STR[LANG];
+  document.getElementById('tips-list').innerHTML=t.tips.map((tip,i)=>`<div class="tip-item">
+    <div class="tip-top">
+      <div class="tip-ic" style="background:${tip.icBg};"><i class="ti ${tip.ic}" style="color:${tip.icC};" aria-hidden="true"></i></div>
+      <div class="tip-main"><p class="tt">${tip.t}</p><p class="tcat">${tip.cat}</p></div>
+    </div>
+    <button class="tip-toggle" onclick="toggleTip(this)">
+      <i class="ti ti-chevron-down" aria-hidden="true"></i><span class="tip-see-lbl">${t.tipSee}</span>
+    </button>
+    <div class="tip-expand">
+      <p class="tip-expand-body">${tip.body}</p>
+      <div class="tip-steps">
+        <p class="tip-steps-t">${tip.stepsT}</p>
+        <p class="tip-steps-b">${tip.steps.replace(/\n/g,'<br>')}</p>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function toggleTip(btn){
+  const exp=btn.parentElement.querySelector('.tip-expand');
+  const lbl=btn.querySelector('.tip-see-lbl');
+  const icon=btn.querySelector('i');
+  const t=STR[LANG];
+  if(exp.classList.contains('open')){exp.classList.remove('open');lbl.textContent=t.tipSee;icon.style.transform='';}
+  else{exp.classList.add('open');lbl.textContent=t.tipHide;icon.style.transform='rotate(180deg)';}
+}
+
+function renderLucky(dm){
+  const t=STR[LANG];
+  const cols=t.luckyColors[dm]||t.luckyColors['水'];
+  const colHex={
+    木:['#1a5fa5','#888','#3b5ea5'],火:['#c0392b','#3b8c3b','#6b4423'],
+    土:['#c0392b','#6b4423','#888'],金:['#b8860b','#888','#d4c5a0'],水:['#888','#1a5fa5','#3b8c3b']
+  };
+  const hex=colHex[dm]||colHex['水'];
+  document.getElementById('lucky-colors').innerHTML=cols.map((c,i)=>`<div class="sw" style="background:${hex[i]};color:#fff;">${c}</div>`).join('');
+  document.getElementById('lucky-nums').innerHTML=(t.luckyNums[dm]||[1,6,8]).map(n=>`<div class="nb">${n}</div>`).join('');
+  document.getElementById('lucky-dir-lbl').textContent=t.luckyDirLbl[dm]||'';
+  document.getElementById('lucky-why-b').textContent=t.luckyWhyMap[dm]||t.luckyWhyB;
+}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+
+setLang('tc');
+renderTips();
+renderFortune();
+</script>
+</body>
+</html>
